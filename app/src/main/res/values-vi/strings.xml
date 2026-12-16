@@ -1568,6 +1568,13 @@
     <string name="tmdb_subtitle">Chọn trường dữ liệu nào sẽ lấy từ TMDB</string>
     <string name="tmdb_enable_title">Bật bổ sung dữ liệu TMDB</string>
     <string name="tmdb_enable_subtitle">Dùng TMDB làm nguồn siêu dữ liệu để bổ sung dữ liệu cho tiện ích</string>
+    <string name="tmdb_api_key_title">Mã khóa API TMDB</string>
+    <string name="tmdb_api_key_subtitle">Khóa TMDB v3 cá nhân cho siêu dữ liệu và Scout</string>
+    <string name="tmdb_api_key_not_set">Chưa thiết lập</string>
+    <string name="tmdb_api_key_dialog_title">Mã khóa API TMDB</string>
+    <string name="tmdb_api_key_dialog_subtitle">Nhập mã khóa TMDB v3 API của bạn (để trống để dùng khóa mặc định nếu có)</string>
+    <string name="tmdb_api_key_dialog_placeholder">Nhập mã khóa TMDB v3 API</string>
+    <string name="tmdb_invalid_api_key">Mã khóa API TMDB không hợp lệ</string>
     <string name="tmdb_modern_home_title">Bật trên Trang chủ Hiện đại</string>
     <string name="tmdb_modern_home_subtitle">Đồng thời áp dụng bổ sung dữ liệu TMDB cho Khu vực Nổi bật Trang chủ Hiện đại và các thẻ đang chọn</string>
     <string name="tmdb_enrich_continue_watching_title">Bổ sung dữ liệu cho Tiếp tục Xem</string>

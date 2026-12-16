@@ -8,24 +8,41 @@ import com.nuvio.tv.data.trailer.TrailerService
 import com.nuvio.tv.domain.model.TmdbSettings
 import com.nuvio.tv.domain.repository.MetaRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.net.URLEncoder
 import javax.inject.Inject
+import javax.inject.Named
 
 @HiltViewModel
 class TmdbSettingsViewModel @Inject constructor(
     private val dataStore: TmdbSettingsDataStore,
     private val trailerService: TrailerService,
     private val metaRepository: MetaRepository,
-    private val cwEnrichmentCache: ContinueWatchingEnrichmentCache
+    private val cwEnrichmentCache: ContinueWatchingEnrichmentCache,
+    @Named("validated") private val validatedOkHttpClient: OkHttpClient
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TmdbSettingsUiState())
     val uiState: StateFlow<TmdbSettingsUiState> = _uiState.asStateFlow()
+
+    private val _validating = MutableStateFlow(false)
+    val validating: StateFlow<Boolean> = _validating.asStateFlow()
+
+    private val _validationError = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val validationError: SharedFlow<Unit> = _validationError.asSharedFlow()
 
     init {
         viewModelScope.launch {
@@ -66,6 +83,45 @@ class TmdbSettingsViewModel @Inject constructor(
         }
     }
 
+    fun validateAndSaveApiKey(value: String, onSuccess: () -> Unit) {
+        val trimmed = value.trim()
+        if (trimmed.isBlank()) {
+            viewModelScope.launch {
+                dataStore.setApiKey("")
+                trailerService.clearCache()
+                metaRepository.clearCache()
+            }
+            onSuccess()
+            return
+        }
+        viewModelScope.launch {
+            _validating.value = true
+            val valid = try {
+                withContext(Dispatchers.IO) {
+                    val request = Request.Builder()
+                        .url("https://api.themoviedb.org/3/genre/movie/list?api_key=${URLEncoder.encode(trimmed, "UTF-8")}")
+                        .get()
+                        .build()
+                    validatedOkHttpClient.newCall(request).execute().use { it.isSuccessful }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                false
+            } finally {
+                _validating.value = false
+            }
+            if (valid) {
+                dataStore.setApiKey(trimmed)
+                trailerService.clearCache()
+                metaRepository.clearCache()
+                onSuccess()
+            } else {
+                _validationError.tryEmit(Unit)
+            }
+        }
+    }
+
     private fun update(action: suspend () -> Unit) {
         viewModelScope.launch { action() }
     }
@@ -86,7 +142,8 @@ data class TmdbSettingsUiState(
     val useSeasonPosters: Boolean = false,
     val useTrailers: Boolean = true,
     val useMoreLikeThis: Boolean = true,
-    val useCollections: Boolean = true
+    val useCollections: Boolean = true,
+    val apiKey: String = ""
 ) {
     fun fromSettings(settings: TmdbSettings): TmdbSettingsUiState = copy(
         enabled = settings.enabled,
@@ -103,7 +160,8 @@ data class TmdbSettingsUiState(
         useSeasonPosters = settings.useSeasonPosters,
         useTrailers = settings.useTrailers,
         useMoreLikeThis = settings.useMoreLikeThis,
-        useCollections = settings.useCollections
+        useCollections = settings.useCollections,
+        apiKey = settings.apiKey
     )
 }
 

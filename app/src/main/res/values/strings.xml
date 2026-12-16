@@ -1809,6 +1809,13 @@
     <string name="tmdb_subtitle">Choose which metadata fields should come from TMDB</string>
     <string name="tmdb_enable_title">Enable TMDB enrichment</string>
     <string name="tmdb_enable_subtitle">Use TMDB as a metadata source to enhance addon data</string>
+    <string name="tmdb_api_key_title">TMDB API key</string>
+    <string name="tmdb_api_key_subtitle">Optional personal TMDB v3 key for metadata and Scout</string>
+    <string name="tmdb_api_key_not_set">Not set</string>
+    <string name="tmdb_api_key_dialog_title">TMDB API key</string>
+    <string name="tmdb_api_key_dialog_subtitle">Enter your TMDB v3 API key (leaves blank to use the built-in key if any)</string>
+    <string name="tmdb_api_key_dialog_placeholder">Enter TMDB v3 API key</string>
+    <string name="tmdb_invalid_api_key">Invalid TMDB API key</string>
     <string name="tmdb_modern_home_title">Enable on Modern Home</string>
     <string name="tmdb_modern_home_subtitle">Also apply TMDB enrichment to Modern Home hero and focused cards</string>
     <string name="tmdb_enrich_continue_watching_title">Enrich continue watching</string>

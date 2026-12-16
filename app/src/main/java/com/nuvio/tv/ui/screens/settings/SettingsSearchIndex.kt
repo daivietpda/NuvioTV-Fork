@@ -319,6 +319,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(R.string.appearance_font, R.string.appearance_font_subtitle, SettingsCategory.APPEARANCE),
     SettingsSearchEntry(R.string.appearance_language, R.string.appearance_language_subtitle, SettingsCategory.APPEARANCE),
     SettingsSearchEntry(R.string.tmdb_enable_title, R.string.tmdb_enable_subtitle, SettingsCategory.INTEGRATION, integration = IntegrationSettingsSection.Tmdb),
+    SettingsSearchEntry(R.string.tmdb_api_key_title, R.string.tmdb_api_key_subtitle, SettingsCategory.INTEGRATION, integration = IntegrationSettingsSection.Tmdb),
     SettingsSearchEntry(R.string.tmdb_modern_home_title, R.string.tmdb_modern_home_subtitle, SettingsCategory.INTEGRATION, integration = IntegrationSettingsSection.Tmdb),
     SettingsSearchEntry(R.string.tmdb_enrich_continue_watching_title, R.string.tmdb_enrich_continue_watching_subtitle, SettingsCategory.INTEGRATION, integration = IntegrationSettingsSection.Tmdb),
     SettingsSearchEntry(R.string.tmdb_language_title, R.string.tmdb_language_subtitle, SettingsCategory.INTEGRATION, integration = IntegrationSettingsSection.Tmdb),
