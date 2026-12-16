@@ -12,6 +12,7 @@ class ProfileSettingsCredentialPolicyTest {
         assertTrue(shouldExcludePreferenceFromProfileSettingsSync("debrid_settings", "real_debrid_api_key"))
         assertTrue(shouldExcludePreferenceFromProfileSettingsSync("mdblist_settings", "mdblist_api_key"))
         assertTrue(shouldExcludePreferenceFromProfileSettingsSync("animeskip_settings", "animeskip_client_id"))
+        assertTrue(shouldExcludePreferenceFromProfileSettingsSync("tmdb_settings", "tmdb_api_key"))
     }
 
     @Test
@@ -20,6 +21,7 @@ class ProfileSettingsCredentialPolicyTest {
         assertFalse(shouldExcludePreferenceFromProfileSettingsSync("debrid_settings", "debrid_enabled"))
         assertFalse(shouldExcludePreferenceFromProfileSettingsSync("mdblist_settings", "mdblist_enabled"))
         assertFalse(shouldExcludePreferenceFromProfileSettingsSync("animeskip_settings", "animeskip_enabled"))
+        assertFalse(shouldExcludePreferenceFromProfileSettingsSync("tmdb_settings", "tmdb_enabled"))
     }
 
     @Test

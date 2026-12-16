@@ -3,6 +3,7 @@ package com.nuvio.tv.data.local
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.domain.model.TmdbSettings
 import kotlinx.coroutines.CoroutineScope
@@ -47,6 +48,7 @@ class TmdbSettingsDataStore @Inject constructor(
     private val useTrailersKey = booleanPreferencesKey("tmdb_use_trailers")
     private val useMoreLikeThisKey = booleanPreferencesKey("tmdb_use_more_like_this")
     private val useCollectionsKey = booleanPreferencesKey("tmdb_use_collections")
+    private val apiKeyKey = stringPreferencesKey("tmdb_api_key")
 
     val settings: StateFlow<TmdbSettings> = profileManager.activeProfileId.flatMapLatest { pid ->
         factory.get(pid, FEATURE).data.map { prefs ->
@@ -65,7 +67,8 @@ class TmdbSettingsDataStore @Inject constructor(
                 useSeasonPosters = prefs[useSeasonPostersKey] ?: false,
                 useTrailers = prefs[useTrailersKey] ?: false,
                 useMoreLikeThis = prefs[useMoreLikeThisKey] ?: true,
-                useCollections = prefs[useCollectionsKey] ?: true
+                useCollections = prefs[useCollectionsKey] ?: true,
+                apiKey = prefs[apiKeyKey] ?: ""
             )
         }
     }.stateIn(scope, SharingStarted.Eagerly, TmdbSettings())
@@ -129,4 +132,13 @@ class TmdbSettingsDataStore @Inject constructor(
     suspend fun setUseCollections(enabled: Boolean) {
         store().edit { it[useCollectionsKey] = enabled }
     }
+
+    suspend fun setApiKey(apiKey: String) {
+        store().edit { it[apiKeyKey] = apiKey.trim() }
+    }
+
+    fun effectiveApiKey(): String = resolveTmdbApiKey(settings.value.apiKey, BuildConfig.TMDB_API_KEY)
 }
+
+internal fun resolveTmdbApiKey(customKey: String, buildConfigKey: String): String =
+    customKey.trim().ifBlank { buildConfigKey.trim() }
