@@ -144,7 +144,8 @@ fun AboutSettingsContent(
 
                             Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
 
-                            if (AppFeaturePolicy.inAppUpdatesEnabled) {
+                            val showUpdateSettings = AppFeaturePolicy.inAppUpdatesEnabled && BuildConfig.UPDATE_CHECK_ENABLED
+                            if (showUpdateSettings) {
                                 UpdateChannelSettings(initialFocusRequester, modifier = firstRowModifier)
                             }
 
@@ -152,7 +153,7 @@ fun AboutSettingsContent(
                                 title = stringResource(R.string.about_privacy_policy),
                                 subtitle = stringResource(R.string.about_privacy_policy_subtitle),
                                 trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
-                                modifier = if (!AppFeaturePolicy.inAppUpdatesEnabled) {
+                                modifier = if (!showUpdateSettings) {
                                     firstRowModifier.then(
                                         if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester)
                                         else Modifier

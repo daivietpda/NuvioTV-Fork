@@ -78,9 +78,11 @@ class UpdateViewModel @Inject constructor(
                 )
             }
             downloadStore.clearIfInstalled()
-            consumeAutoInstalledUpdate()
+            if (BuildConfig.UPDATE_CHECK_ENABLED) {
+                consumeAutoInstalledUpdate()
+            }
             syncBackgroundJobs()
-            if (enabled && !BuildConfig.IS_DEBUG_BUILD) {
+            if (BuildConfig.UPDATE_CHECK_ENABLED && enabled && !BuildConfig.IS_DEBUG_BUILD) {
                 checkForUpdates(force = false, showNoUpdateFeedback = false)
             }
         }
@@ -226,7 +228,7 @@ class UpdateViewModel @Inject constructor(
         viewModelScope.launch {
             updatePreferences.setUpdateBannerEnabled(enabled)
             syncBackgroundJobs()
-            if (enabled && changed && !BuildConfig.IS_DEBUG_BUILD) {
+            if (BuildConfig.UPDATE_CHECK_ENABLED && enabled && changed && !BuildConfig.IS_DEBUG_BUILD) {
                 checkForUpdates(force = false, showNoUpdateFeedback = false)
             }
         }
@@ -409,6 +411,11 @@ class UpdateViewModel @Inject constructor(
     // Background checks run while the banner or automatic installs are on; the idle install job only with the latter.
     private fun syncBackgroundJobs() {
         if (BuildConfig.IS_DEBUG_BUILD) return
+        if (!BuildConfig.UPDATE_CHECK_ENABLED) {
+            UpdateJobService.cancelPeriodicCheck(context)
+            UpdateJobService.cancelIdleInstall(context)
+            return
+        }
         val state = _uiState.value
         if (state.updateBannerEnabled || state.autoInstallEnabled) {
             UpdateJobService.schedulePeriodicCheck(context)
