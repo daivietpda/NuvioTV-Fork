@@ -5,6 +5,11 @@ import com.nuvio.tv.data.local.AuthSessionNoticeDataStore
 import com.nuvio.tv.data.local.TraktAuthDataStore
 import com.nuvio.tv.data.local.TraktAuthState
 import com.nuvio.tv.data.remote.api.TraktApi
+import com.nuvio.tv.data.remote.dto.trakt.TraktDeviceTokenRequestDto
+import com.nuvio.tv.data.remote.dto.trakt.TraktRefreshTokenRequestDto
+import com.nuvio.tv.data.remote.dto.trakt.TraktRevokeRequestDto
+import com.squareup.moshi.Moshi
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -15,6 +20,7 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import retrofit2.Response
 
@@ -92,6 +98,65 @@ class TraktAuthServiceTest {
         coVerify(exactly = 2) { traktApi.refreshToken(any()) }
         coVerify(exactly = 0) { authSessionNoticeDataStore.markTraktReconnectRequired() }
         coVerify(exactly = 0) { traktAuthDataStore.clearAuth() }
+    }
+
+    @Test
+    fun `request DTOs omit client_secret when null and include it when provided`() {
+        val moshi = Moshi.Builder()
+            .add(KotlinJsonAdapterFactory())
+            .build()
+
+        val deviceTokenAdapter = moshi.adapter(TraktDeviceTokenRequestDto::class.java)
+        val deviceWithoutSecret = deviceTokenAdapter.toJson(
+            TraktDeviceTokenRequestDto(code = "device-code", clientId = "client-id")
+        )
+        assertFalse(deviceWithoutSecret.contains("client_secret"))
+        val deviceWithSecret = deviceTokenAdapter.toJson(
+            TraktDeviceTokenRequestDto(code = "device-code", clientId = "client-id", clientSecret = "secret")
+        )
+        assertTrue(deviceWithSecret.contains("\"client_secret\":\"secret\""))
+
+        val refreshTokenAdapter = moshi.adapter(TraktRefreshTokenRequestDto::class.java)
+        val refreshWithoutSecret = refreshTokenAdapter.toJson(
+            TraktRefreshTokenRequestDto(
+                refreshToken = "refresh-token",
+                clientId = "client-id",
+                redirectUri = "urn:ietf:wg:oauth:2.0:oob"
+            )
+        )
+        assertFalse(refreshWithoutSecret.contains("client_secret"))
+        val refreshWithSecret = refreshTokenAdapter.toJson(
+            TraktRefreshTokenRequestDto(
+                refreshToken = "refresh-token",
+                clientId = "client-id",
+                clientSecret = "secret",
+                redirectUri = "urn:ietf:wg:oauth:2.0:oob"
+            )
+        )
+        assertTrue(refreshWithSecret.contains("\"client_secret\":\"secret\""))
+
+        val revokeAdapter = moshi.adapter(TraktRevokeRequestDto::class.java)
+        val revokeWithoutSecret = revokeAdapter.toJson(
+            TraktRevokeRequestDto(token = "access-token", clientId = "client-id")
+        )
+        assertFalse(revokeWithoutSecret.contains("client_secret"))
+        val revokeWithSecret = revokeAdapter.toJson(
+            TraktRevokeRequestDto(token = "access-token", clientId = "client-id", clientSecret = "secret")
+        )
+        assertTrue(revokeWithSecret.contains("\"client_secret\":\"secret\""))
+    }
+
+    @Test
+    fun `credential policy accepts client id without secret and rejects blank client id`() {
+        assertTrue(TraktAuthService.hasCredentials("trakt-client-id"))
+        assertNull(TraktAuthService.optionalClientSecret(""))
+        assertNull(TraktAuthService.optionalClientSecret("   "))
+        assertNull(TraktAuthService.optionalClientSecret(null))
+        assertEquals("trakt-secret", TraktAuthService.optionalClientSecret("  trakt-secret  "))
+
+        assertFalse(TraktAuthService.hasCredentials(""))
+        assertFalse(TraktAuthService.hasCredentials("   "))
+        assertFalse(TraktAuthService.hasCredentials(null))
     }
 
     private fun authenticatedState(): TraktAuthState {

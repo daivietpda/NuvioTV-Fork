@@ -119,8 +119,10 @@ class TraktAuthService @Inject constructor(
     }
 
     fun hasRequiredCredentials(): Boolean {
-        return BuildConfig.TRAKT_CLIENT_ID.isNotBlank() && BuildConfig.TRAKT_CLIENT_SECRET.isNotBlank()
+        return hasCredentials(BuildConfig.TRAKT_CLIENT_ID)
     }
+
+    private fun traktClientSecret(): String? = optionalClientSecret(BuildConfig.TRAKT_CLIENT_SECRET)
 
     suspend fun getCurrentAuthState(): TraktAuthState = traktAuthDataStore.getCurrentState()
 
@@ -214,7 +216,7 @@ class TraktAuthService @Inject constructor(
                 TraktDeviceTokenRequestDto(
                     code = deviceCode,
                     clientId = BuildConfig.TRAKT_CLIENT_ID,
-                    clientSecret = BuildConfig.TRAKT_CLIENT_SECRET
+                    clientSecret = traktClientSecret()
                 )
             )
         } catch (e: IOException) {
@@ -279,7 +281,7 @@ class TraktAuthService @Inject constructor(
                         TraktRefreshTokenRequestDto(
                             refreshToken = refreshToken,
                             clientId = BuildConfig.TRAKT_CLIENT_ID,
-                            clientSecret = BuildConfig.TRAKT_CLIENT_SECRET,
+                            clientSecret = traktClientSecret(),
                             redirectUri = traktRedirectUri()
                         )
                     )
@@ -326,7 +328,7 @@ class TraktAuthService @Inject constructor(
                         TraktRevokeRequestDto(
                             token = accessToken,
                             clientId = BuildConfig.TRAKT_CLIENT_ID,
-                            clientSecret = BuildConfig.TRAKT_CLIENT_SECRET
+                            clientSecret = traktClientSecret()
                         )
                     )
                 }
@@ -571,5 +573,14 @@ class TraktAuthService @Inject constructor(
         authSessionNoticeDataStore.markTraktReconnectRequired()
         traktAuthDataStore.clearAuth()
         tripCircuit("Token refresh returned $statusCode")
+    }
+
+    companion object {
+        @androidx.annotation.VisibleForTesting
+        internal fun hasCredentials(clientId: String?): Boolean = !clientId.isNullOrBlank()
+
+        @androidx.annotation.VisibleForTesting
+        internal fun optionalClientSecret(clientSecret: String?): String? =
+            clientSecret?.trim()?.takeIf { it.isNotBlank() }
     }
 }
